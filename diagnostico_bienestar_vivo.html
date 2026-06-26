@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Bienestar Vivo</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/recharts@2.10.3/umd/Recharts.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="env,react">
+const { useState } = React;
+const { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } = Recharts;
+
+const FOTO_NICOLAS = 'data:image/jpeg;base64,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';
+
+function IsologoBienestar({ size = 90 }) {
+  return (
+    <svg viewBox="33 -6 98 80" width={size} height={size * (80 / 98)} aria-label="Isologo Proyecto Bienestar">
+      <path fill="#d3801f" d="M92.94,22.85c-1.01-2.25-2.28-4.4-3.91-6.27-1.64-1.89-3.65-3.46-5.94-4.47-2.7-1.19-5.57-1.52-8.48-1.15-2.59.33-5.09,1.24-7.17,2.84-1.76,1.36-3.14,3.14-4.15,5.11-1.7,3.32-2.45,7.12-2.57,10.83,0,.3-.02.6-.02.9,0,.07.04.19.09.31.02.88.24,1.8.42,2.65.37,1.81.85,3.6,1.38,5.37.53,1.72,1.11,3.43,1.75,5.13l.75,1.63c-.12-.27-.39-1.02-.56-1.55-.88-2.75-1.76-5.66-2.04-8.55-.01-.11-.02-.22-.02-.33,0-.07-.04-.18-.08-.3,0-3.32.54-6.69,1.74-9.79,1.61-4.16,4.62-7.62,8.92-9.1,2.67-.92,5.72-1.2,8.49-.63,2.43.5,4.71,1.56,6.66,3.09,1.87,1.47,3.42,3.32,4.67,5.34.63,1.02,1.48,2.53,1.65,3.29l.92,2.05c-.77-2.15-1.56-4.32-2.49-6.41ZM60.92,31.26c-.04-.08-.08-.16-.1-.24.04.1.08.18.1.24ZM62.26,34.69c.04.08.08.17.1.24-.04-.1-.08-.18-.1-.24Z"/>
+      <path fill="#5f005b" d="M123.96,50.14c0-.42-.08-.82-.24-1.2-.16-.38-.39-.7-.68-.98-.3-.28-.66-.5-1.08-.66s-.9-.24-1.43-.24-1,.08-1.42.24c-.42.16-.77.38-1.07.66-.3.28-.52.6-.68.98-.16.38-.24.78-.24,1.2s.08.82.24,1.2c.16.38.39.7.68.98.3.28.65.5,1.07.65.42.16.89.24,1.42.24s1-.08,1.43-.24c.42-.16.78-.38,1.08-.65.3-.28.52-.6.68-.98.16-.38.24-.78.24-1.2Z"/>
+      <path fill="#407070" d="M41.9,65.47c0-.42-.08-.82-.24-1.2-.16-.38-.39-.7-.68-.98-.3-.28-.66-.5-1.08-.66s-.9-.24-1.43-.24-1,.08-1.42.24c-.42.16-.77.38-1.07.66-.3.28-.52.6-.68.98-.16.38-.24.78-.24,1.2s.08.82.24,1.2c.16.38.39.7.68.98.3.28.65.5,1.07.65.42.16.89.24,1.42.24s1-.08,1.43-.24c.42-.16.78-.38,1.08-.65.3-.28.52-.6.68-.98.16-.38.24-.78.24-1.2Z"/>
+      <path fill="#d3801f" d="M77.49,3.08c0-.42-.08-.82-.24-1.2-.16-.38-.39-.7-.68-.98-.3-.28-.66-.5-1.08-.66s-.9-.24-1.43-.24-1,.08-1.42.24c-.42.16-.77.38-1.07.66-.3.28-.52.6-.68.98-.16.38-.24.78-.24,1.2s.08.82.24,1.2c.16.38.39.7.68.98.3.28.65.5,1.07.65.42.16.89.24,1.42.24s1-.08,1.43-.24c.42-.16.78-.38,1.08-.65.3-.28.52-.6.68-.98.16-.38.24-.78.24-1.2Z"/>
+      <path fill="#ebebeb" d="M109.2,43.57c-.42-.76-1.1-1.38-1.75-1.94-1.08-.93-2.27-1.73-3.5-2.45-3.65-2.14-7.71-3.6-11.84-4.5-5.71-1.24-11.62-1.38-17.4-.6-3.57.48-7.1,1.32-10.52,2.43-1.8.59-3.66,1.17-5.32,2.07-1.38.74-2.73,1.56-4.02,2.45-4.87,3.35-9.91,8.25-10.58,14.44-.08.72-.09,1.44-.04,2.16.01.18.18.51.23.65.19.52.39,1.04.59,1.56s.4,1.04.6,1.56c.07.18.25.45.26.64-.4-6.28,4.05-11.55,8.71-15.2,2.59-2.03,5.43-3.8,8.51-4.96,3.47-1.3,7.05-2.32,10.69-2.98,5.95-1.09,12.08-1.23,18.04-.19,4.39.76,8.71,2.14,12.65,4.25,1.37.73,2.69,1.55,3.92,2.5.8.62,1.6,1.3,2.2,2.12.09.13.18.26.26.4-.36-.66-.55-1.51-.82-2.21-.28-.72-.49-1.52-.86-2.2h0Z"/>
+      <path fill="#5f005b" d="M111.86,49.81c.18.18-1.46-4.07-1.42-3.72-.29-.71-.61-1.4-1.03-2.05.1.15.18.51.23.65.19.52.39,1.04.59,1.56.18.47.36.94.55,1.42.08.56.12,1.13.09,1.7-.08,1.66-.59,3.29-1.34,4.77-1.69,3.35-4.55,6.07-7.75,7.98-3.35,2.01-7.12,2.99-11,3.22-2.91.18-5.85-.18-8.61-1.15-5.1-1.8-9.21-5.54-12.31-9.89-1.53-2.15-2.85-4.45-3.98-6.83-.27-.57-.53-1.15-.79-1.73l-.75-1.63c.63,1.69,1.3,3.37,2,5.04,1.04,2.49,2.24,4.92,3.66,7.22,2.94,4.78,6.91,9.13,12.08,11.5,2.73,1.25,5.7,1.88,8.7,1.91,3.91.04,7.9-.75,11.38-2.54,3.56-1.82,6.78-4.62,8.74-8.13.86-1.54,1.48-3.25,1.62-5.01.13-1.52-.2-2.91-.66-4.29Z"/>
+      <path fill="#407070" d="M97.56,39.09c-.15-2.14-.52-4.27-1.05-6.34-.3-1.18-.66-2.34-1.07-3.49l-.92-2.05c1.03,3.54,1.73,7.46,1.34,11.16-.03.29-.17.76-.22,1.04,0,0,0,0,0,0-.9,4.69-3.33,8.92-6.51,12.45-3.41,3.78-7.61,6.8-12.1,9.16-4.37,2.29-9.08,4-13.94,4.9-3.94.72-8.21,1-12.1-.17-1.51-.46-2.98-1.17-4.15-2.24-.31-.28-.59-.59-.85-.92,0-.11-.03-.21-.04-.31-.01-.18-.18-.51-.23-.65-.19-.52-.39-1.04-.59-1.56-.2-.52-.4-1.04-.6-1.56-.07-.18-.25-.46-.26-.64.05.85.21,1.68.48,2.49,0,.02.02.05.03.07.03.08.08.2.14.36-.03-.07-.06-.14-.09-.21.51,1.49,1.08,2.98,1.69,4.43-.03-.08-.06-.18-.09-.27.06.15.1.27.13.35.14.34.3.68.49,1,.78,1.35,1.98,2.4,3.35,3.13,3.42,1.83,7.63,1.92,11.4,1.53,4.93-.51,9.78-1.99,14.28-4.04,4.78-2.18,9.3-5.07,13.08-8.74,3.57-3.47,6.5-7.72,7.8-12.57.15-.57.28-1.15.39-1.73l.06-.05c.29-1.49.24-3.04.14-4.55Z"/>
+    </svg>
+  );
+}
+
+const PILARES = [
+  {
+    id: 'cuerpo',
+    nombre: 'Cuerpo',
+    color: '#D3801F',
+    simbolo: '◉',
+    descripcion: 'La energía vital',
+    preguntas: [
+      { texto: '¿Con qué frecuencia te movés o entrenás en una semana típica?', escala: 'frecuencia' },
+      { texto: '¿Cómo calificarías tu calidad de sueño y descanso?', escala: 'calidad' },
+      { texto: '¿Tenés energía suficiente para tu día a día?', escala: 'acuerdo' },
+    ],
+  },
+  {
+    id: 'mente',
+    nombre: 'Mente',
+    color: '#5B8DAD',
+    simbolo: '◈',
+    descripcion: 'La manera en que interpretás la realidad',
+    preguntas: [
+      { texto: '¿Qué tan clara sentís tu capacidad de enfoque hoy?', escala: 'claridad' },
+      { texto: '¿Con qué frecuencia notás pensamientos que te limitan?', escala: 'frecuenciaInversa' },
+      { texto: '¿Sentís que tu mente trabaja más a tu favor o en tu contra?', escala: 'balance' },
+    ],
+  },
+  {
+    id: 'emocion',
+    nombre: 'Emoción',
+    color: '#407070',
+    simbolo: '◐',
+    descripcion: 'El mundo interno que influye en cada decisión',
+    preguntas: [
+      { texto: '¿Qué tan fácil te resulta identificar lo que sentís en el momento en que lo sentís?', escala: 'facilidad' },
+      { texto: '¿Cómo calificarías la calidad de tus vínculos más cercanos?', escala: 'calidad' },
+      { texto: '¿Te sentís acompañado/a cuando atravesás momentos difíciles?', escala: 'acuerdo' },
+    ],
+  },
+  {
+    id: 'espiritu',
+    nombre: 'Espíritu',
+    color: '#8FA86B',
+    simbolo: '◇',
+    descripcion: 'La dimensión más profunda del ser',
+    preguntas: [
+      { texto: '¿Con qué frecuencia te tomás momentos de presencia, silencio o conexión interior?', escala: 'frecuencia' },
+      { texto: '¿Sentís que vivís alineado/a con tus valores?', escala: 'acuerdo' },
+      { texto: '¿Qué tan conectado/a te sentís con algo más grande que vos (naturaleza, fe, propósito mayor)?', escala: 'conexion' },
+    ],
+  },
+  {
+    id: 'proposito',
+    nombre: 'Propósito',
+    color: '#5F055B',
+    simbolo: '◆',
+    descripcion: 'La dirección. Quién soy y para qué estoy aquí',
+    preguntas: [
+      { texto: '¿Tenés claridad sobre hacia dónde querés ir en esta etapa de tu vida?', escala: 'claridad' },
+      { texto: '¿Sentís que lo que hacés día a día tiene sentido para vos?', escala: 'acuerdo' },
+      { texto: '¿Qué tan en paz estás con la dirección actual de tu vida?', escala: 'intensidad' },
+    ],
+  },
+];
+
+const ESCALAS = {
+  intensidad: [
+    { valor: 1, etiqueta: 'Nada' },
+    { valor: 2, etiqueta: 'Poco' },
+    { valor: 3, etiqueta: 'Algo' },
+    { valor: 4, etiqueta: 'Bastante' },
+    { valor: 5, etiqueta: 'Mucho' },
+  ],
+  acuerdo: [
+    { valor: 1, etiqueta: 'Para nada' },
+    { valor: 2, etiqueta: 'Poco' },
+    { valor: 3, etiqueta: 'Parcialmente' },
+    { valor: 4, etiqueta: 'Bastante' },
+    { valor: 5, etiqueta: 'Totalmente' },
+  ],
+  frecuencia: [
+    { valor: 1, etiqueta: 'Nunca' },
+    { valor: 2, etiqueta: 'Rara vez' },
+    { valor: 3, etiqueta: 'A veces' },
+    { valor: 4, etiqueta: 'Frecuentemente' },
+    { valor: 5, etiqueta: 'Siempre' },
+  ],
+  calidad: [
+    { valor: 1, etiqueta: 'Muy mala' },
+    { valor: 2, etiqueta: 'Mala' },
+    { valor: 3, etiqueta: 'Regular' },
+    { valor: 4, etiqueta: 'Buena' },
+    { valor: 5, etiqueta: 'Muy buena' },
+  ],
+  facilidad: [
+    { valor: 1, etiqueta: 'Muy difícil' },
+    { valor: 2, etiqueta: 'Difícil' },
+    { valor: 3, etiqueta: 'Neutral' },
+    { valor: 4, etiqueta: 'Fácil' },
+    { valor: 5, etiqueta: 'Muy fácil' },
+  ],
+  claridad: [
+    { valor: 1, etiqueta: 'Sin claridad' },
+    { valor: 2, etiqueta: 'Poca claridad' },
+    { valor: 3, etiqueta: 'Algo de claridad' },
+    { valor: 4, etiqueta: 'Bastante clara' },
+    { valor: 5, etiqueta: 'Totalmente clara' },
+  ],
+  balance: [
+    { valor: 1, etiqueta: 'Casi siempre en contra' },
+    { valor: 2, etiqueta: 'Más en contra que a favor' },
+    { valor: 3, etiqueta: 'Mitad y mitad' },
+    { valor: 4, etiqueta: 'Más a favor que en contra' },
+    { valor: 5, etiqueta: 'Casi siempre a favor' },
+  ],
+  conexion: [
+    { valor: 1, etiqueta: 'Nada conectado/a' },
+    { valor: 2, etiqueta: 'Poco conectado/a' },
+    { valor: 3, etiqueta: 'Algo conectado/a' },
+    { valor: 4, etiqueta: 'Bastante conectado/a' },
+    { valor: 5, etiqueta: 'Muy conectado/a' },
+  ],
+  frecuenciaInversa: [
+    { valor: 5, etiqueta: 'Nunca' },
+    { valor: 4, etiqueta: 'Rara vez' },
+    { valor: 3, etiqueta: 'A veces' },
+    { valor: 2, etiqueta: 'Frecuentemente' },
+    { valor: 1, etiqueta: 'Siempre' },
+  ],
+};
+
+const TIENDA = 'https://proyectobienestar12.tiendup.com';
+
+const RESULTADOS = {
+  cuerpo: {
+    bajo: {
+      titulo: 'Tu cuerpo está pidiendo atención',
+      texto: 'Hay una oportunidad clara de reconectar con tu energía vital. A veces el cuerpo nos habla mucho antes de que decidamos escucharlo — cansancio que no se va con dormir, falta de ganas de moverse, una sensación de "piloto automático". No es un problema a resolver de un día para el otro, es una invitación a empezar, de a poco, a prestarle atención de nuevo.',
+      sugerenciaVida: 'Antes que nada: si hace tiempo que no te haces un chequeo médico general, puede ser un buen momento para hacerlo — a veces el cuerpo cansado tiene causas que vale la pena descartar primero.',
+      recomendacion: 'Desafío Inicial',
+      link: `${TIENDA}/curso/desafio-inicial`,
+    },
+    medio: {
+      titulo: 'Tu cuerpo tiene una base, pero puede dar más',
+      texto: 'Tenés hábitos que funcionan — algo de movimiento, cierta rutina — pero sentís que podrías estar mejor. Es un lugar cómodo, y por eso mismo es donde más fácil es quedarse sin darse cuenta. La energía y el descanso tienen margen para profundizarse, no porque estés haciendo algo mal, sino porque hay un siguiente escalón esperando.',
+      sugerenciaVida: 'Una caminata al aire libre, sin auriculares ni pantalla, puede ser un buen termómetro: ¿cómo te sentís moviéndote en silencio, solo con tu cuerpo y el entorno?',
+      recomendacion: 'Desafío Power',
+      link: `${TIENDA}/curso/desafio-power`,
+    },
+    alto: {
+      titulo: 'Tu cuerpo es un aliado fuerte',
+      texto: 'Tenés una buena relación con tu energía vital — eso no es poco, y es la base sobre la que se construye todo lo demás. El desafío en este momento no es "hacer más", sino sostener esto en el tiempo e integrarlo con las otras dimensiones de tu vida, para que el cuerpo fuerte acompañe también una mente clara y un propósito definido.',
+      sugerenciaVida: 'Si entrenás solo, quizás sea momento de sumar entrenamiento en grupo o con otras personas — el cuerpo fuerte también se nutre del vínculo social.',
+      recomendacion: 'Fuerza +40',
+      link: `${TIENDA}/curso/fuerza-40`,
+    },
+  },
+  mente: {
+    bajo: {
+      titulo: 'Tu mente necesita más claridad',
+      texto: 'La mente dispersa o llena de ruido no es un defecto, es una señal de que está sobrecargada. Cuando los pensamientos limitantes aparecen seguido, suelen ser el eco de cosas que todavía no se procesaron del todo. No se trata de "pensar mejor" por fuerza de voluntad, sino de crear espacios donde la mente pueda ordenarse sola.',
+      sugerenciaVida: 'Probá anotar, sin filtro, lo que te preocupa antes de dormir — sacarlo de la cabeza y ponerlo en un papel a veces alivia más de lo que parece.',
+      recomendacion: 'Conversaciones de Coaching',
+      link: `${TIENDA}/curso/conversaciones-de-coaching`,
+    },
+    medio: {
+      titulo: 'Tenés herramientas, podés afinarlas',
+      texto: 'Tenés momentos de claridad y momentos en los que la cabeza te juega en contra — es la zona donde vive la mayoría de las personas, y también la que tiene más para ganar con un poco de trabajo consciente. No es que tu mente esté mal, es que todavía no tiene del todo las herramientas para estar más tiempo de tu lado.',
+      sugerenciaVida: 'Reducir el tiempo de pantallas antes de dormir, aunque sea unos días, suele tener un efecto notable en la claridad mental del día siguiente.',
+      recomendacion: 'Conversaciones de Coaching',
+      link: `${TIENDA}/curso/conversaciones-de-coaching`,
+    },
+    alto: {
+      titulo: 'Tu mente trabaja a tu favor',
+      texto: 'Tu mente trabaja a tu favor más de lo que en contra, y eso te da una base sólida para seguir creciendo. El siguiente paso ya no es "arreglar" nada, sino profundizar esa claridad y, quizás, empezar a compartir lo que aprendiste con otros — a veces enseñar es la forma más profunda de seguir aprendiendo.',
+      sugerenciaVida: 'Si hace tiempo no leés algo que te desafíe intelectualmente (no solo contenido liviano), puede ser un buen momento para retomar ese hábito.',
+      recomendacion: 'Gimnasio Espiritual',
+      link: `${TIENDA}/curso/gimnasio-espiritual`,
+    },
+  },
+  emocion: {
+    bajo: {
+      titulo: 'Hay emociones esperando ser escuchadas',
+      texto: 'Cuando es difícil identificar lo que sentís en el momento en que lo sentís, no es falta de sensibilidad — al contrario, muchas veces es que se sintió tanto, durante tanto tiempo, que la mente aprendió a desconectar como forma de protegerse. Volver a habitar las emociones es un proceso, y empieza por darles permiso para existir.',
+      sugerenciaVida: 'Si hay alguien de confianza con quien hace tiempo no hablás de cómo estás realmente (más allá del "bien, ¿y vos?"), ese puede ser un buen primer paso.',
+      recomendacion: 'Conversaciones de Coaching',
+      link: `${TIENDA}/curso/conversaciones-de-coaching`,
+    },
+    medio: {
+      titulo: 'Tu mundo emocional tiene apoyos, pero también puntos ciegos',
+      texto: 'Tenés vínculos y herramientas que te sostienen, y también zonas donde quizás te cuesta más pedir ayuda o mostrar lo que pasa por dentro. Es un lugar de bastante equilibrio, con espacio para profundizar — no porque algo esté roto, sino porque siempre hay capas más profundas para conocerse.',
+      sugerenciaVida: 'Buscar un espacio social nuevo —un grupo, una actividad, gente con intereses distintos a los habituales— puede abrir conversaciones y vínculos que hoy no existen.',
+      recomendacion: 'Gimnasio Espiritual',
+      link: `${TIENDA}/curso/gimnasio-espiritual`,
+    },
+    alto: {
+      titulo: 'Tenés una buena inteligencia emocional',
+      texto: 'Tenés una buena inteligencia emocional: identificás lo que sentís y tenés vínculos que te sostienen en los momentos difíciles. Esa es una fortaleza que no todos tienen, y que vale la pena celebrar y seguir cultivando — quizás ahora desde un lugar más de disfrute que de trabajo.',
+      sugerenciaVida: 'Dedicale tiempo a una relación que valorás pero que quedó en segundo plano — un café, una llamada, un encuentro sin agenda.',
+      recomendacion: 'Coaching y Vinos',
+      link: `${TIENDA}/curso/coaching-y-vinos`,
+      recomendacion2: 'Pintate',
+      link2: `${TIENDA}/curso/pintate`,
+    },
+  },
+  espiritu: {
+    bajo: {
+      titulo: 'Tu espíritu busca espacio',
+      texto: 'La falta de momentos de presencia o silencio no es un lujo que "no te da el tiempo" — es, muchas veces, el síntoma de una vida que va más rápido de lo que el espíritu puede seguir. No hace falta una práctica elaborada para empezar: a veces alcanza con detenerse un minuto y respirar, sin hacer nada más.',
+      sugerenciaVida: 'Salir a un lugar con naturaleza —un parque, una plaza, el campo— sin teléfono, aunque sea por 20 minutos, puede ser un primer contacto con esa quietud que falta.',
+      recomendacion: 'Gimnasio Espiritual',
+      link: `${TIENDA}/curso/gimnasio-espiritual`,
+    },
+    medio: {
+      titulo: 'Hay una conexión que se puede profundizar',
+      texto: 'Ya tenés momentos de presencia y cierta claridad en tus valores — eso es una base real. Lo que falta no es descubrir algo nuevo, sino hacer que esos momentos sean más frecuentes y más profundos, para que dejen de ser una excepción y se conviertan en parte de cómo vivís.',
+      sugerenciaVida: 'Elegí un momento fijo del día —puede ser al despertar o antes de dormir— y dedicale 5 minutos solo a estar, sin hacer nada productivo.',
+      recomendacion: 'Gimnasio Espiritual',
+      link: `${TIENDA}/curso/gimnasio-espiritual`,
+    },
+    alto: {
+      titulo: 'Tu conexión interior es una fortaleza',
+      texto: 'Vivís con presencia y valores alineados, y eso se nota — es una fortaleza que pocas personas logran sostener en el día a día. El siguiente paso no es "más de lo mismo", sino llevar esa conexión a contextos distintos, donde el cuerpo, el desafío y la naturaleza la pongan a prueba de otra manera.',
+      sugerenciaVida: 'Si hace tiempo no te alejás de tu rutina habitual por unos días, puede ser el momento de planear esa pausa, aunque sea corta.',
+      recomendacion: 'Ascenso al Volcán Lanín',
+      link: `${TIENDA}/curso/experiencia-ascenso-al-volcan-lanin`,
+    },
+  },
+  proposito: {
+    bajo: {
+      titulo: 'Tu propósito está esperando ser descubierto',
+      texto: 'No tener claridad sobre hacia dónde ir no es estar "perdido" — es estar en un momento de la vida donde las certezas anteriores ya no alcanzan, y todavía no aparecieron las nuevas. Es un lugar incómodo, pero también es donde empiezan los cambios más genuinos, si se le da el espacio para procesarse.',
+      sugerenciaVida: 'Antes de buscar respuestas grandes, animate a escribir simplemente qué cosas te hacen sentir bien hoy, sin pensar en "para qué sirven" — ahí suele empezar a aparecer un hilo.',
+      recomendacion: 'Conversaciones de Coaching',
+      link: `${TIENDA}/curso/conversaciones-de-coaching`,
+    },
+    medio: {
+      titulo: 'Tenés una dirección, pero no del todo definida',
+      texto: 'Tenés intuiciones sobre tu camino, pero todavía no se terminaron de aterrizar en decisiones concretas. Es un lugar de transición — sabés que algo está cambiando, pero falta darle forma. Eso lleva tiempo, y está bien que lo lleve.',
+      sugerenciaVida: 'Hablá con alguien que respetás y que tomó decisiones grandes en su vida — no para copiar su camino, sino para escuchar cómo pensó el suyo.',
+      recomendacion: 'Conversaciones de Coaching',
+      link: `${TIENDA}/curso/conversaciones-de-coaching`,
+    },
+    alto: {
+      titulo: 'Tenés una dirección clara',
+      texto: 'Sabés hacia dónde vas, y eso se nota en tus decisiones del día a día — es un lugar de fortaleza real. El desafío ahora es seguir poniendo a prueba esa dirección, en contextos que te muestren de qué más sos capaz cuando todo lo conocido queda atrás.',
+      sugerenciaVida: 'Pensá en alguien a quien podrías acompañar o ayudar con lo que ya aprendiste en tu camino — a veces el propósito se afirma cuando se comparte.',
+      recomendacion: 'Ascenso al Volcán Lanín',
+      link: `${TIENDA}/curso/experiencia-ascenso-al-volcan-lanin`,
+    },
+  },
+};
+
+function getNivel(promedio) {
+  if (promedio < 2.5) return 'bajo';
+  if (promedio < 4) return 'medio';
+  return 'alto';
+}
+
+function DiagnosticoBienestarVivo() {
+  const [pantalla, setPantalla] = useState('inicio');
+  const [pilarIndex, setPilarIndex] = useState(0);
+  const [preguntaIndex, setPreguntaIndex] = useState(0);
+  const [respuestas, setRespuestas] = useState({});
+
+  const totalPreguntas = PILARES.reduce((acc, p) => acc + p.preguntas.length, 0);
+  const progresoActual = pantalla === 'resultado'
+    ? totalPreguntas
+    : PILARES.slice(0, pilarIndex).reduce((acc, p) => acc + p.preguntas.length, 0) + preguntaIndex;
+
+  const pilarActual = PILARES[pilarIndex];
+
+  function responder(valor) {
+    const key = `${pilarActual.id}-${preguntaIndex}`;
+    const nuevasRespuestas = { ...respuestas, [key]: valor };
+    setRespuestas(nuevasRespuestas);
+
+    if (preguntaIndex < pilarActual.preguntas.length - 1) {
+      setPreguntaIndex(preguntaIndex + 1);
+    } else if (pilarIndex < PILARES.length - 1) {
+      setPilarIndex(pilarIndex + 1);
+      setPreguntaIndex(0);
+    } else {
+      setPantalla('resultado');
+    }
+  }
+
+  function calcularPromedios() {
+    return PILARES.map((pilar) => {
+      let suma = 0;
+      let count = 0;
+      pilar.preguntas.forEach((_, i) => {
+        const key = `${pilar.id}-${i}`;
+        if (respuestas[key] !== undefined) {
+          suma += respuestas[key];
+          count += 1;
+        }
+      });
+      return {
+        pilar: pilar.nombre,
+        valor: count > 0 ? suma / count : 0,
+        fullMark: 5,
+        color: pilar.color,
+        id: pilar.id,
+      };
+    });
+  }
+
+  function reiniciar() {
+    setPantalla('inicio');
+    setPilarIndex(0);
+    setPreguntaIndex(0);
+    setRespuestas({});
+  }
+
+  if (pantalla === 'inicio') {
+    return (
+      <div style={styles.contenedor}>
+        <div style={styles.inicioCard}>
+          <div style={styles.logoContainer}>
+            <IsologoBienestar size={100} />
+            <div style={styles.logotipoTexto}>
+              <span style={styles.logotipoProyecto}>proyecto</span>
+              <span style={styles.logotipoBienestar}>bienestar</span>
+            </div>
+          </div>
+          <h1 style={styles.tituloInicio}>Diagnóstico Bienestar Vivo</h1>
+          <p style={styles.subtituloInicio}>
+            Un recorrido breve por cinco dimensiones de tu vida: cuerpo, mente, emoción, espíritu y propósito.
+          </p>
+          <p style={styles.descripcionInicio}>
+            15 preguntas · 3 minutos · Un mapa personalizado de dónde estás hoy
+          </p>
+          <button style={styles.botonPrincipal} onClick={() => setPantalla('pilar')}>
+            Comenzar el recorrido
+          </button>
+        </div>
+        <style>{globalStyles}</style>
+      </div>
+    );
+  }
+
+  if (pantalla === 'resultado') {
+    const datos = calcularPromedios();
+    const radarData = datos.map((d) => ({ pilar: d.pilar, valor: Number(d.valor.toFixed(2)) }));
+    const pilaresBajoMedio = datos.filter(d => getNivel(d.valor) !== 'alto').length;
+
+    return (
+      <div style={styles.contenedor}>
+        <div style={styles.resultadoWrapper}>
+          <div style={styles.resultadoHeader}>
+            <h1 style={styles.tituloResultado}>Tu mapa de bienestar hoy</h1>
+            <p style={styles.subtituloResultado}>
+              Esto no es un diagnóstico médico ni una calificación. Es una fotografía del momento en que estás —
+              un punto de partida para decidir hacia dónde mirar primero.
+            </p>
+          </div>
+
+          <div style={styles.radarContainer}>
+            <ResponsiveContainer width="100%" height={380}>
+              <RadarChart data={radarData} outerRadius="58%" margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                <PolarGrid stroke="#E5E0D8" />
+                <PolarAngleAxis dataKey="pilar" tick={{ fill: '#3E3E3D', fontSize: 13, fontFamily: 'Alice, serif' }} />
+                <PolarRadiusAxis angle={90} domain={[0, 5]} tick={{ fill: '#9C9690', fontSize: 10 }} tickCount={6} />
+                <Radar dataKey="valor" stroke="#D3801F" fill="#D3801F" fillOpacity={0.35} strokeWidth={2} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div style={styles.resultadosLista}>
+            {datos
+              .slice()
+              .sort((a, b) => a.valor - b.valor)
+              .map((d) => {
+                const nivel = getNivel(d.valor);
+                const r = RESULTADOS[d.id][nivel];
+                return (
+                  <div key={d.id} style={{ ...styles.resultadoCard, borderLeftColor: d.color }}>
+                    <div style={styles.resultadoCardHeader}>
+                      <span style={{ ...styles.resultadoSimbolo, background: `${d.color}1A`, color: d.color }}>
+                        {PILARES.find((p) => p.id === d.id).simbolo}
+                      </span>
+                      <div>
+                        <h3 style={styles.resultadoNombrePilar}>{d.pilar}</h3>
+                        <div style={styles.barraContainer}>
+                          <div style={{ ...styles.barraRelleno, width: `${(d.valor / 5) * 100}%`, background: d.color }} />
+                        </div>
+                      </div>
+                    </div>
+                    <h4 style={styles.resultadoTitulo}>{r.titulo}</h4>
+                    <p style={styles.resultadoTexto}>{r.texto}</p>
+                    <p style={styles.resultadoSugerencia}>
+                      <span style={{ fontWeight: 600 }}>Para tu día a día: </span>
+                      {r.sugerenciaVida}
+                    </p>
+                    <p style={styles.resultadoLabelBoton}>Próximo paso sugerido</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      <a href={r.link} target="_blank" rel="noopener noreferrer" style={{ ...styles.botonRecomendacion, background: d.color }}>
+                        {r.recomendacion}
+                        <span style={{ marginLeft: '8px' }}>→</span>
+                      </a>
+                      {r.recomendacion2 && (
+                        <a href={r.link2} target="_blank" rel="noopener noreferrer" style={{ ...styles.botonRecomendacion, background: d.color, opacity: 0.82 }}>
+                          {r.recomendacion2}
+                          <span style={{ marginLeft: '8px' }}>→</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+
+          {pilaresBajoMedio >= 3 && (
+            <div style={styles.clubCard}>
+              <div style={styles.clubHeader}>
+                <span style={styles.clubIcono}>✦</span>
+                <h3 style={styles.clubTitulo}>Tu camino es integral</h3>
+              </div>
+              <p style={styles.clubTexto}>
+                Tu diagnóstico muestra que hay varias dimensiones pidiendo atención al mismo tiempo.
+                Trabajarlas de forma integrada es mucho más efectivo que abordarlas por separado —
+                que es exactamente para lo que existe el Club Bienestar+.
+              </p>
+              <p style={styles.clubTexto}>
+                Una membresía mensual que acompaña tu proceso en los cinco pilares: entrenamiento,
+                coaching, práctica espiritual, hábitos y comunidad. Todo en un solo lugar, con acompañamiento real.
+              </p>
+              <a
+                href={`${TIENDA}/curso/club-bienestar`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={styles.botonClub}
+              >
+                Conocer Club Bienestar+ →
+              </a>
+            </div>
+          )}
+
+          <div style={styles.cierreCard}>
+            <img src={FOTO_NICOLAS} alt="Nicolás Arévalo" style={styles.fotoNicolas} />
+            <p style={styles.cierreSaludo}>Hola, soy Nicolás</p>
+            <p style={styles.cierreTexto}>
+              Este mapa es el punto de partida. El Método Bienestar Vivo trabaja la integración de estas cinco
+              dimensiones de forma conjunta — porque el bienestar no es una meta, es una forma de vivir.
+            </p>
+            <a href={TIENDA} target="_blank" rel="noopener noreferrer" style={styles.botonTienda}>
+              Ver mi recomendación en la tienda
+            </a>
+            <a href="https://www.instagram.com/proyecto_bienestar" target="_blank" rel="noopener noreferrer" style={styles.botonInstagram}>
+              Seguir a @proyecto_bienestar
+            </a>
+            <button style={styles.botonSecundario} onClick={reiniciar}>
+              Volver a hacer el diagnóstico
+            </button>
+            <p style={styles.cierreNota}>Repetilo en unas semanas y compará tu evolución.</p>
+          </div>
+        </div>
+        <style>{globalStyles}</style>
+      </div>
+    );
+  }
+
+  const pregunta = pilarActual.preguntas[preguntaIndex];
+  const progresoPorc = (progresoActual / totalPreguntas) * 100;
+
+  return (
+    <div style={{ ...styles.contenedor, background: `linear-gradient(135deg, ${pilarActual.color}15, #FAF7F2)` }}>
+      <div style={styles.preguntaWrapper}>
+        <div style={styles.progresoContainer}>
+          <div style={styles.progresoBarraFondo}>
+            <div style={{ ...styles.progresoBarraRelleno, width: `${progresoPorc}%`, background: pilarActual.color }} />
+          </div>
+          <span style={styles.progresoTexto}>{progresoActual + 1} / {totalPreguntas}</span>
+        </div>
+
+        <div style={styles.pilarHeader}>
+          <span style={{ ...styles.simboloGrande, color: pilarActual.color }}>{pilarActual.simbolo}</span>
+          <div>
+            <h2 style={{ ...styles.nombrePilar, color: pilarActual.color }}>{pilarActual.nombre}</h2>
+            <p style={styles.descPilar}>{pilarActual.descripcion}</p>
+          </div>
+        </div>
+
+        <h1 style={styles.preguntaTexto}>{pregunta.texto}</h1>
+
+        <div style={styles.opciones} key={`${pilarActual.id}-${preguntaIndex}`}>
+          {ESCALAS[pregunta.escala].map((op) => (
+            <button
+              key={op.valor}
+              style={styles.opcionBoton}
+              className={`opcion-btn opcion-btn-${pilarActual.id}`}
+              onClick={() => responder(op.valor)}
+            >
+              {pregunta.escala !== 'frecuenciaInversa' && (
+                <span style={{ ...styles.opcionNumero, color: pilarActual.color }}>{op.valor}</span>
+              )}
+              <span style={styles.opcionEtiqueta}>{op.etiqueta}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <style>{globalStyles}</style>
+    </div>
+  );
+}
+
+const globalStyles = `
+  @import url('https://fonts.googleapis.com/css2?family=Alice&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap');
+  * { box-sizing: border-box; }
+  .opcion-btn {
+    border: 1.5px solid #E5E0D8;
+    background: #FFFFFF;
+  }
+  .opcion-btn-cuerpo:hover { border-color: #D3801F; background: #FBF1E5; }
+  .opcion-btn-mente:hover { border-color: #5B8DAD; background: #EBF1F6; }
+  .opcion-btn-emocion:hover { border-color: #407070; background: #E9F1F1; }
+  .opcion-btn-espiritu:hover { border-color: #8FA86B; background: #F0F4EB; }
+  .opcion-btn-proposito:hover { border-color: #5F055B; background: #F4E9F3; }
+  @media (max-width: 600px) { .opcion-btn { font-size: 14px !important; } }
+`;
+
+const styles = {
+  contenedor: {
+    minHeight: '100vh', width: '100%', fontFamily: "Montserrat, sans-serif",
+    background: '#FAF7F2', color: '#3E3E3D', display: 'flex',
+    alignItems: 'center', justifyContent: 'center', padding: '24px',
+    transition: 'background 0.6s ease',
+  },
+  inicioCard: {
+    maxWidth: '520px', textAlign: 'center', padding: '48px 32px',
+    background: '#FFFFFF', borderRadius: '4px', boxShadow: '0 1px 3px rgba(43,40,38,0.08)',
+  },
+  logoContainer: { display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '24px' },
+  logotipoTexto: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginTop: '4px' },
+  logotipoProyecto: { fontFamily: 'Alice, serif', fontSize: '20px', color: '#9C9690', letterSpacing: '1px' },
+  logotipoBienestar: { fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: '34px', color: '#3E3E3D', letterSpacing: '0.5px', marginTop: '-6px' },
+  tituloInicio: { fontFamily: "Alice, serif", fontSize: '32px', fontWeight: 'normal', margin: '0 0 16px 0', letterSpacing: '0.5px' },
+  subtituloInicio: { fontSize: '16px', lineHeight: '1.6', color: '#6E6A65', margin: '0 0 12px 0' },
+  descripcionInicio: { fontSize: '13px', color: '#9C9690', letterSpacing: '0.5px', margin: '0 0 32px 0', textTransform: 'uppercase' },
+  botonPrincipal: {
+    background: '#3E3E3D', color: '#FAF7F2', border: '2.5px solid #2A2828',
+    borderRadius: '50px', padding: '16px 40px', fontSize: '15px', fontWeight: 700,
+    letterSpacing: '0.5px', cursor: 'pointer', fontFamily: 'Montserrat, sans-serif',
+  },
+  preguntaWrapper: { maxWidth: '600px', width: '100%' },
+  progresoContainer: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '40px' },
+  progresoBarraFondo: { flex: 1, height: '3px', background: '#E5E0D8', borderRadius: '2px', overflow: 'hidden' },
+  progresoBarraRelleno: { height: '100%', transition: 'width 0.4s ease', borderRadius: '2px' },
+  progresoTexto: { fontSize: '12px', color: '#9C9690', letterSpacing: '0.5px', minWidth: '50px', textAlign: 'right' },
+  pilarHeader: { display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' },
+  simboloGrande: { fontSize: '40px', lineHeight: 1 },
+  nombrePilar: { fontFamily: "Alice, serif", fontSize: '24px', margin: '0 0 4px 0', fontWeight: 'normal' },
+  descPilar: { fontSize: '13px', color: '#9C9690', margin: 0 },
+  preguntaTexto: { fontFamily: "Alice, serif", fontSize: '26px', lineHeight: '1.4', fontWeight: 'normal', margin: '0 0 40px 0' },
+  opciones: { display: 'flex', flexDirection: 'column', gap: '10px' },
+  opcionBoton: {
+    display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px',
+    borderRadius: '4px', cursor: 'pointer', textAlign: 'left',
+    transition: 'all 0.15s ease', fontFamily: 'inherit',
+  },
+  opcionNumero: { fontSize: '20px', fontFamily: "Alice, serif", fontWeight: 'bold', minWidth: '20px' },
+  opcionEtiqueta: { fontSize: '15px', color: '#3E3E3D' },
+  resultadoWrapper: { maxWidth: '640px', width: '100%', paddingBottom: '40px' },
+  resultadoHeader: { textAlign: 'center', marginBottom: '32px' },
+  tituloResultado: { fontFamily: "Alice, serif", fontSize: '30px', fontWeight: 'normal', margin: '0 0 16px 0' },
+  subtituloResultado: { fontSize: '15px', lineHeight: '1.6', color: '#6E6A65', margin: 0, maxWidth: '480px', marginLeft: 'auto', marginRight: 'auto' },
+  radarContainer: { background: '#FFFFFF', borderRadius: '4px', padding: '16px', marginBottom: '32px', boxShadow: '0 1px 3px rgba(43,40,38,0.08)' },
+  resultadosLista: { display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '16px' },
+  resultadoCard: { background: '#FFFFFF', borderRadius: '4px', padding: '20px 24px', borderLeft: '4px solid', boxShadow: '0 1px 3px rgba(43,40,38,0.06)' },
+  resultadoCardHeader: { display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' },
+  resultadoSimbolo: { fontSize: '24px', width: '48px', height: '48px', minWidth: '48px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  resultadoNombrePilar: { fontFamily: "Alice, serif", fontSize: '18px', margin: '0 0 6px 0', fontWeight: 'normal' },
+  barraContainer: { width: '140px', height: '4px', background: '#EFEBE3', borderRadius: '2px', overflow: 'hidden' },
+  barraRelleno: { height: '100%', borderRadius: '2px' },
+  resultadoTitulo: { fontSize: '16px', fontWeight: 600, margin: '0 0 8px 0' },
+  resultadoTexto: { fontSize: '14px', lineHeight: '1.6', color: '#6E6A65', margin: '0 0 12px 0' },
+  resultadoSugerencia: { fontSize: '13px', lineHeight: '1.6', color: '#6E6A65', margin: '0 0 12px 0', paddingTop: '10px', borderTop: '1px solid #EFEBE3', fontStyle: 'italic' },
+  resultadoLabelBoton: { fontSize: '12px', fontWeight: 600, color: '#9C9690', margin: '0 0 8px 0', paddingTop: '10px', borderTop: '1px solid #EFEBE3', textTransform: 'uppercase', letterSpacing: '0.5px' },
+  botonRecomendacion: { display: 'inline-block', color: '#FFFFFF', fontWeight: 700, fontSize: '14px', padding: '12px 24px', border: '2.5px solid rgba(0,0,0,0.18)', borderRadius: '50px', textDecoration: 'none', fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.3px' },
+  clubCard: {
+    background: '#FFFFFF', border: '2px solid #5F055B', borderRadius: '4px',
+    padding: '28px 24px', marginBottom: '16px', textAlign: 'center',
+  },
+  clubHeader: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '14px' },
+  clubIcono: { fontSize: '22px', color: '#5F055B' },
+  clubTitulo: { fontFamily: 'Alice, serif', fontSize: '20px', fontWeight: 'normal', margin: 0, color: '#5F055B' },
+  clubTexto: { fontSize: '14px', lineHeight: '1.7', color: '#6E6A65', margin: '0 0 10px 0', textAlign: 'left' },
+  botonClub: {
+    display: 'inline-block', background: '#5F055B', color: '#FFFFFF', fontWeight: 700,
+    fontSize: '14px', padding: '14px 32px', border: '2.5px solid #3D0039',
+    borderRadius: '50px', textDecoration: 'none', fontFamily: 'Montserrat, sans-serif',
+    letterSpacing: '0.3px', marginTop: '8px',
+  },
+  cierreCard: {
+    textAlign: 'center', padding: '32px 24px', background: '#3E3E3D', borderRadius: '4px',
+    display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center',
+  },
+  fotoNicolas: { width: '110px', height: '110px', borderRadius: '50%', objectFit: 'cover', marginBottom: '4px' },
+  cierreSaludo: { color: '#FAF7F2', fontSize: '16px', fontWeight: 600, margin: 0, fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.3px' },
+  cierreTexto: { color: '#FAF7F2', fontSize: '15px', lineHeight: '1.7', margin: '0 0 12px 0', fontFamily: "Alice, serif" },
+  botonTienda: { background: '#D3801F', color: '#FFFFFF', border: '2.5px solid #B8690F', borderRadius: '50px', padding: '16px 36px', fontSize: '15px', fontWeight: 700, cursor: 'pointer', fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.5px', textDecoration: 'none', display: 'inline-block', boxShadow: '0 2px 8px rgba(211,128,31,0.35)' },
+  botonInstagram: { background: 'transparent', color: '#9C9690', border: '2.5px solid #6E6A65', borderRadius: '50px', padding: '10px 28px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.5px', textDecoration: 'none', display: 'inline-block' },
+  botonSecundario: { background: 'transparent', color: '#FAF7F2', border: '2.5px solid #FAF7F2', borderRadius: '50px', padding: '12px 32px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.5px' },
+  cierreNota: { color: '#9C9690', fontSize: '12px', margin: '4px 0 0 0', fontFamily: 'Montserrat, sans-serif', letterSpacing: '0.3px' },
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<DiagnosticoBienestarVivo />);
+</script>
+</body>
+</html>
